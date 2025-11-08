@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Question AI - Academic Assistant</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* CSS Variables & Reset */
+        :root {
+            --primary: #4361ee;
+            --primary-dark: #3a0ca3;
+            --primary-light: #4cc9f0;
+            --accent: #7209b7;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --gray: #6c757d;
+            --success: #4bb543;
+            --border-radius: 12px;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4edf5 100%);
+            color: var(--dark);
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 0;
+        }
+
+        /* Layout */
+        .container {
+            width: 90%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header */
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            padding: 1.5rem 0;
+            box-shadow: var(--shadow);
+            border-radius: 0 0 var(--border-radius) var(--border-radius);
+            margin-bottom: 2rem;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .logo i {
+            font-size: 1.8rem;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 0.5rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--shadow);
+        }
+
+        .tab {
+            flex: 1;
+            padding: 1rem 1.5rem;
+            text-align: center;
+            cursor: pointer;
+            border-radius: var(--border-radius);
+            transition: var(--transition);
+            font-weight: 600;
+        }
+
+        .tab.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Main Content */
+        .app-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        @media (min-width: 768px) {
+            .app-container {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        /* Card Components */
+        .card {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .card-title {
+            font-size: 1.5rem;
+            color: var(--primary-dark);
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Form Elements */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .subject-select, textarea {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid #e9ecef;
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            transition: var(--transition);
+            background-color: white;
+        }
+
+        .subject-select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary-light);
+            box-shadow: 0 0 0 3px rgba(76, 201, 240, 0.2);
+        }
+
+        textarea {
+            min-height: 150px;
+            resize: vertical;
+            font-family: inherit;
+        }
+
+        /* Upload Area */
+        .upload-area {
+            border: 2px dashed #dee2e6;
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+            background-color: #f8f9fa;
+            position: relative;
+            min-height: 200px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .upload-area:hover, .upload-area.dragover {
+            border-color: var(--primary);
+            background-color: rgba(67, 97, 238, 0.05);
+        }
+
+        .upload-icon {
+            font-size: 3rem;
+            color: var(--primary);
+            margin-bottom: 1rem;
+        }
+
+        .upload-text {
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+
+        .upload-subtext {
+            font-size: 0.9rem;
+            color: var(--gray);
+        }
+
+        #file-name {
+            margin-top: 1rem;
+            font-size: 0.9rem;
+            color: var(--gray);
+        }
+
+        #image-upload {
+            display: none;
+        }
+
+        .image-preview {
+            max-width: 100%;
+            max-height: 150px;
+            border-radius: 8px;
+            margin-top: 1rem;
+            display: none;
+        }
+
+        .remove-image {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(220, 53, 69, 0.9);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            cursor: pointer;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: var(--transition);
+            width: 100%;
+        }
+
+        .btn:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(58, 12, 163, 0.3);
+        }
+
+        .btn:disabled {
+            background-color: var(--gray);
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .btn-small {
+            padding: 8px 16px;
+            font-size: 0.9rem;
+            width: auto;
+        }
+
+        /* Response Area */
+        .response-area {
+            position: relative;
+            min-height: 300px;
+        }
+
+        .response-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 3rem 2rem;
+        }
+
+        .spinner {
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid var(--primary);
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1.5rem;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        #ai-response {
+            line-height: 1.8;
+            white-space: pre-wrap;
+            font-size: 1.05rem;
+        }
+
+        .response-image {
+            max-width: 100%;
+            border-radius: 8px;
+            margin-top: 1rem;
+            display: none;
+        }
+
+        /* Clean Answer Formatting */
+        .step {
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .step-title {
+            font-weight: 600;
+            color: var(--primary-dark);
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .step-content {
+            padding-left: 1.5rem;
+        }
+
+        .final-answer {
+            background: linear-gradient(135deg, #e8f4fd, #d1ecf1);
+            padding: 1.5rem;
+            border-radius: var(--border-radius);
+            margin-top: 1.5rem;
+            border-left: 4px solid var(--primary);
+        }
+
+        .answer-title {
+            font-weight: 700;
+            color: var(--primary-dark);
+            margin-bottom: 0.5rem;
+        }
+
+        /* History Section */
+        .history-container {
+            max-height: 600px;
+            overflow-y: auto;
+        }
+
+        .history-item {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            box-shadow: var(--shadow);
+            border-left: 4px solid var(--primary);
+        }
+
+        .history-question {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .history-subject {
+            background: var(--primary-light);
+            color: var(--primary-dark);
+            padding: 4px 8px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .history-image {
+            max-width: 100px;
+            max-height: 80px;
+            border-radius: 6px;
+            margin-top: 0.5rem;
+        }
+
+        .history-answer {
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid #e9ecef;
+        }
+
+        .history-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 1rem;
+        }
+
+        .empty-history {
+            text-align: center;
+            padding: 3rem 2rem;
+            color: var(--gray);
+        }
+
+        .empty-history i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: #dee2e6;
+        }
+
+        /* Footer */
+        footer {
+            background: var(--dark);
+            color: white;
+            padding: 2.5rem 0;
+            text-align: center;
+            border-radius: var(--border-radius) var(--border-radius) 0 0;
+        }
+
+        .footer-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .footer-logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .copyright {
+            margin-top: 1rem;
+            font-size: 0.9rem;
+            color: #adb5bd;
+        }
+
+        /* Responsive Adjustments */
+        @media (max-width: 767px) {
+            .header-content {
+                flex-direction: column;
+                gap: 1rem;
+                text-align: center;
+            }
+            
+            .card {
+                padding: 1.5rem;
+            }
+            
+            .upload-area {
+                padding: 1.5rem 1rem;
+            }
+            
+            .tabs {
+                flex-direction: column;
+            }
+            
+            .history-question {
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-brain"></i>
+                    <span>Question AI</span>
+                </div>
+                <div class="tagline">Your Academic Assistant for All Subjects</div>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="tabs">
+            <div class="tab active" data-tab="ask">Ask Question</div>
+            <div class="tab" data-tab="history">Question History</div>
+        </div>
+
+        <div class="tab-content active" id="ask-tab">
+            <div class="app-container">
+                <section class="input-section">
+                    <div class="card">
+                        <h2 class="card-title">
+                            <i class="fas fa-question-circle"></i>
+                            Ask Your Question
+                        </h2>
+                        <form id="question-form">
+                            <div class="form-group">
+                                <label for="subject">Select Subject</label>
+                                <select id="subject" class="subject-select" required>
+                                    <option value="">Choose a subject</option>
+                                    <option value="math">Mathematics</option>
+                                    <option value="physics">Physics</option>
+                                    <option value="chemistry">Chemistry</option>
+                                    <option value="biology">Biology</option>
+                                    <option value="hindi">Hindi</option>
+                                    <option value="english">English</option>
+                                    <option value="other">Other</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="question">Your Question</label>
+                                <textarea id="question" placeholder="Type your question here in detail. For example: 'Explain the process of photosynthesis step by step.'" required></textarea>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Upload Image (Optional)</label>
+                                <div class="upload-area" id="upload-area">
+                                    <button type="button" class="remove-image" id="remove-image">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                    <div class="upload-icon">
+                                        <i class="fas fa-cloud-upload-alt"></i>
+                                    </div>
+                                    <div class="upload-text">Drag & drop or click to browse</div>
+                                    <div class="upload-subtext">Supports JPG, PNG, GIF • Max 4MB</div>
+                                    <img id="image-preview" class="image-preview" alt="Image preview">
+                                    <input type="file" id="image-upload" accept="image/*">
+                                </div>
+                                <div id="file-name"></div>
+                            </div>
+
+                            <button type="submit" class="btn" id="submit-btn">
+                                <i class="fas fa-robot"></i>
+                                Get AI Solution
+                            </button>
+                        </form>
+                    </div>
+                </section>
+
+                <section class="output-section">
+                    <div class="card response-area">
+                        <div class="response-header">
+                            <h2 class="card-title">
+                                <i class="fas fa-lightbulb"></i>
+                                AI Solution
+                            </h2>
+                        </div>
+                        <div class="loading" id="loading">
+                            <div class="spinner"></div>
+                            <p>Processing your question with Gemini AI...</p>
+                        </div>
+                        <div id="ai-response">
+                            Your solution will appear here. Please ask a question to get started.
+                        </div>
+                        <img id="response-image" class="response-image" alt="Uploaded question image">
+                    </div>
+                </section>
+            </div>
+        </div>
+
+        <div class="tab-content" id="history-tab">
+            <div class="card">
+                <h2 class="card-title">
+                    <i class="fas fa-history"></i>
+                    Question History
+                </h2>
+                <div class="history-container" id="history-container">
+                    <!-- History items will be dynamically added here -->
+                    <div class="empty-history" id="empty-history">
+                        <i class="fas fa-inbox"></i>
+                        <h3>No questions asked yet</h3>
+                        <p>Your question history will appear here once you start asking questions.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-logo">Question AI</div>
+                <p>Your intelligent academic assistant</p>
+                <div class="copyright">
+                    &copy; 2025 Question AI. All rights reserved.
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // API Configuration
+        const GEMINI_API_KEY = 'AIzaSyBzXG9cYJS8vMWeHCkiWGR3ZCn91l6FCUw';
+        const GEMINI_API_URL = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent';
+
+        // DOM Elements
+        const questionForm = document.getElementById('question-form');
+        const subjectSelect = document.getElementById('subject');
+        const questionInput = document.getElementById('question');
+        const uploadArea = document.getElementById('upload-area');
+        const imageUpload = document.getElementById('image-upload');
+        const imagePreview = document.getElementById('image-preview');
+        const removeImageBtn = document.getElementById('remove-image');
+        const fileName = document.getElementById('file-name');
+        const submitBtn = document.getElementById('submit-btn');
+        const loadingElement = document.getElementById('loading');
+        const aiResponse = document.getElementById('ai-response');
+        const responseImage = document.getElementById('response-image');
+        const tabs = document.querySelectorAll('.tab');
+        const tabContents = document.querySelectorAll('.tab-content');
+        const historyContainer = document.getElementById('history-container');
+        const emptyHistory = document.getElementById('empty-history');
+
+        // Initialize history from localStorage
+        let questionHistory = JSON.parse(localStorage.getItem('questionHistory')) || [];
+
+        // Event Listeners
+        document.addEventListener('DOMContentLoaded', function() {
+            // File upload handling
+            uploadArea.addEventListener('click', () => imageUpload.click());
+            
+            uploadArea.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                uploadArea.classList.add('dragover');
+            });
+            
+            uploadArea.addEventListener('dragleave', () => {
+                uploadArea.classList.remove('dragover');
+            });
+            
+            uploadArea.addEventListener('drop', (e) => {
+                e.preventDefault();
+                uploadArea.classList.remove('dragover');
+                
+                if (e.dataTransfer.files.length) {
+                    imageUpload.files = e.dataTransfer.files;
+                    handleImageUpload();
+                }
+            });
+
+            imageUpload.addEventListener('change', handleImageUpload);
+            removeImageBtn.addEventListener('click', removeImage);
+            questionForm.addEventListener('submit', handleFormSubmit);
+            
+            // Tab switching
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    const tabId = tab.getAttribute('data-tab');
+                    switchTab(tabId);
+                });
+            });
+            
+            // Load history on page load
+            renderHistory();
+        });
+
+        // Switch between tabs
+        function switchTab(tabId) {
+            tabs.forEach(tab => {
+                tab.classList.toggle('active', tab.getAttribute('data-tab') === tabId);
+            });
+            
+            tabContents.forEach(content => {
+                content.classList.toggle('active', content.id === `${tabId}-tab`);
+            });
+        }
+
+        // Handle image upload and preview
+        function handleImageUpload() {
+            if (imageUpload.files.length > 0) {
+                const file = imageUpload.files[0];
+                
+                // Check file size (4MB limit)
+                if (file.size > 4 * 1024 * 1024) {
+                    alert('Image size must be less than 4MB');
+                    removeImage();
+                    return;
+                }
+                
+                // Check file type
+                if (!file.type.match('image.*')) {
+                    alert('Please select an image file');
+                    removeImage();
+                    return;
+                }
+                
+                // Display file name
+                fileName.textContent = `Selected file: ${file.name} (${(file.size / 1024 / 1024).toFixed(2)} MB)`;
+                fileName.style.color = 'var(--primary)';
+                
+                // Display image preview
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    imagePreview.src = e.target.result;
+                    imagePreview.style.display = 'block';
+                    removeImageBtn.style.display = 'flex';
+                    
+                    // Hide upload text when image is previewed
+                    document.querySelector('.upload-text').style.display = 'none';
+                    document.querySelector('.upload-subtext').style.display = 'none';
+                    document.querySelector('.upload-icon').style.display = 'none';
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        // Remove uploaded image
+        function removeImage() {
+            imageUpload.value = '';
+            imagePreview.style.display = 'none';
+            removeImageBtn.style.display = 'none';
+            fileName.textContent = '';
+            
+            // Show upload text again
+            document.querySelector('.upload-text').style.display = 'block';
+            document.querySelector('.upload-subtext').style.display = 'block';
+            document.querySelector('.upload-icon').style.display = 'block';
+        }
+
+        // Convert image to Base64
+        function fileToBase64(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.readAsDataURL(file);
+                reader.onload = () => {
+                    // Remove the data:image/...;base64, prefix
+                    const base64 = reader.result.split(',')[1];
+                    resolve(base64);
+                };
+                reader.onerror = error => reject(error);
+            });
+        }
+
+        // Clean AI response by removing markdown and unnecessary symbols
+        function cleanAIResponse(text) {
+            // Remove markdown formatting
+            text = text.replace(/\*\*(.*?)\*\*/g, '$1'); // Remove bold
+            text = text.replace(/\*(.*?)\*/g, '$1'); // Remove italics
+            text = text.replace(/`(.*?)`/g, '$1'); // Remove inline code
+            text = text.replace(/#{1,6}\s?/g, ''); // Remove headers
+            text = text.replace(/\[(.*?)\]\(.*?\)/g, '$1'); // Remove links but keep text
+            text = text.replace(/\$\$(.*?)\$\$/g, '$1'); // Remove LaTeX block delimiters
+            text = text.replace(/\$(.*?)\$/g, '$1'); // Remove inline LaTeX delimiters
+            text = text.replace(/\\boxed\{(.*?)\}/g, '$1'); // Remove boxed
+            text = text.replace(/\\frac\{(.*?)\}\{(.*?)\}/g, '$1/$2'); // Convert fractions
+            text = text.replace(/\\sqrt\{(.*?)\}/g, '√$1'); // Convert square roots
+            
+            // Remove excessive line breaks and normalize spacing
+            text = text.replace(/\n{3,}/g, '\n\n');
+            text = text.replace(/\s{2,}/g, ' ');
+            
+            // Format step-by-step solutions
+            text = text.replace(/(Step \d+:|Method \d+:)/g, '\n$1');
+            
+            return text.trim();
+        }
+
+        // Format the cleaned response with HTML
+        function formatResponse(text) {
+            let html = '';
+            
+            // Split by steps or methods
+            const sections = text.split(/(?=Step \d+:|Method \d+:|Final Answer|Answer:|Solution:)/);
+            
+            sections.forEach(section => {
+                if (section.trim() === '') return;
+                
+                // Check if this is a step
+                if (section.match(/^Step \d+:/)) {
+                    const stepMatch = section.match(/^(Step \d+:)(.*)/s);
+                    if (stepMatch) {
+                        html += `<div class="step">
+                            <div class="step-title">
+                                <i class="fas fa-arrow-right"></i>
+                                ${stepMatch[1].trim()}
+                            </div>
+                            <div class="step-content">${stepMatch[2].trim()}</div>
+                        </div>`;
+                    }
+                }
+                // Check if this is a method
+                else if (section.match(/^Method \d+:/)) {
+                    const methodMatch = section.match(/^(Method \d+:)(.*)/s);
+                    if (methodMatch) {
+                        html += `<div class="step">
+                            <div class="step-title">
+                                <i class="fas fa-cogs"></i>
+                                ${methodMatch[1].trim()}
+                            </div>
+                            <div class="step-content">${methodMatch[2].trim()}</div>
+                        </div>`;
+                    }
+                }
+                // Check if this is the final answer
+                else if (section.match(/^(Final Answer|Answer:)/)) {
+                    const answerMatch = section.match(/^(Final Answer|Answer:)(.*)/s);
+                    if (answerMatch) {
+                        html += `<div class="final-answer">
+                            <div class="answer-title">
+                                <i class="fas fa-check-circle"></i>
+                                Final Answer
+                            </div>
+                            <div>${answerMatch[2].trim()}</div>
+                        </div>`;
+                    }
+                }
+                // Regular paragraph
+                else {
+                    html += `<p>${section.trim()}</p>`;
+                }
+            });
+            
+            return html || `<p>${text}</p>`;
+        }
+
+        // Save question to history
+        function saveToHistory(question, subject, answer, imageData) {
+            const historyItem = {
+                id: Date.now(),
+                question: question,
+                subject: subject,
+                answer: answer,
+                image: imageData,
+                timestamp: new Date().toLocaleString()
+            };
+            
+            questionHistory.unshift(historyItem);
+            
+            // Keep only last 50 items to prevent storage issues
+            if (questionHistory.length > 50) {
+                questionHistory = questionHistory.slice(0, 50);
+            }
+            
+            // Save to localStorage
+            localStorage.setItem('questionHistory', JSON.stringify(questionHistory));
+            
+            // Update history display
+            renderHistory();
+        }
+
+        // Render history items
+        function renderHistory() {
+            if (questionHistory.length === 0) {
+                emptyHistory.style.display = 'block';
+                historyContainer.innerHTML = '';
+                historyContainer.appendChild(emptyHistory);
+                return;
+            }
+            
+            emptyHistory.style.display = 'none';
+            
+            let historyHTML = '';
+            questionHistory.forEach(item => {
+                historyHTML += `
+                    <div class="history-item">
+                        <div class="history-question">
+                            <div>
+                                <strong>${item.question.substring(0, 100)}${item.question.length > 100 ? '...' : ''}</strong>
+                                <div class="history-subject">${getSubjectFullName(item.subject)}</div>
+                                ${item.image ? `<img src="${item.image}" class="history-image" alt="Question image">` : ''}
+                            </div>
+                            <div style="font-size: 0.8rem; color: var(--gray);">${item.timestamp}</div>
+                        </div>
+                        <div class="history-answer">
+                            ${item.answer}
+                        </div>
+                        <div class="history-actions">
+                            <button class="btn btn-small" onclick="copyToClipboard('${item.id}')">
+                                <i class="fas fa-copy"></i> Copy
+                            </button>
+                            <button class="btn btn-small" onclick="deleteHistoryItem('${item.id}')" style="background: var(--danger);">
+                                <i class="fas fa-trash"></i> Delete
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            historyContainer.innerHTML = historyHTML;
+        }
+
+        // Copy answer to clipboard
+        function copyToClipboard(id) {
+            const item = questionHistory.find(i => i.id == id);
+            if (item) {
+                const textToCopy = `Question: ${item.question}\n\nAnswer: ${item.answer.replace(/<[^>]*>/g, '')}`;
+                navigator.clipboard.writeText(textToCopy)
+                    .then(() => alert('Answer copied to clipboard!'))
+                    .catch(err => console.error('Failed to copy: ', err));
+            }
+        }
+
+        // Delete history item
+        function deleteHistoryItem(id) {
+            if (confirm('Are you sure you want to delete this question from history?')) {
+                questionHistory = questionHistory.filter(item => item.id != id);
+                localStorage.setItem('questionHistory', JSON.stringify(questionHistory));
+                renderHistory();
+            }
+        }
+
+        // Handle form submission
+        async function handleFormSubmit(e) {
+            e.preventDefault();
+            
+            const subject = subjectSelect.value;
+            const question = questionInput.value.trim();
+            
+            if (!subject) {
+                alert('Please select a subject');
+                return;
+            }
+            
+            if (!question) {
+                alert('Please enter your question');
+                return;
+            }
+            
+            // Show loading state
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+            loadingElement.style.display = 'block';
+            aiResponse.textContent = '';
+            responseImage.style.display = 'none';
+            
+            try {
+                // Prepare the request payload with optimized prompt
+                const prompt = `As a ${getSubjectFullName(subject)} expert, provide a clear, step-by-step solution to: ${question}.
+                
+                Important instructions:
+                1. Provide a direct, concise solution without unnecessary elaboration
+                2. Use simple, clean formatting without markdown, LaTeX, or special symbols
+                3. Avoid using dollar signs ($), asterisks (*), hashtags (#), or other formatting symbols
+                4. Present the answer in a logical, step-by-step manner
+                5. Clearly state the final answer at the end
+                6. Keep the explanation focused and to the point`;
+                
+                const requestPayload = {
+                    contents: [
+                        {
+                            parts: [
+                                { text: prompt }
+                            ]
+                        }
+                    ]
+                };
+
+                let imageData = null;
+
+                // Add image data if an image was uploaded
+                if (imageUpload.files.length > 0) {
+                    const imageFile = imageUpload.files[0];
+                    
+                    const base64Image = await fileToBase64(imageFile);
+                    requestPayload.contents[0].parts.unshift({
+                        inline_data: {
+                            mime_type: imageFile.type,
+                            data: base64Image
+                        }
+                    });
+                    
+                    // Store image data for history
+                    imageData = URL.createObjectURL(imageFile);
+                    
+                    // Display the uploaded image
+                    responseImage.src = imageData;
+                    responseImage.style.display = 'block';
+                }
+                
+                // Make API request to Gemini
+                const response = await fetch(`${GEMINI_API_URL}?key=${GEMINI_API_KEY}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(requestPayload)
+                });
+                
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.error?.message || `API error: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                
+                // Display the response
+                if (data.candidates && data.candidates[0].content.parts[0].text) {
+                    const rawResponse = data.candidates[0].content.parts[0].text;
+                    const cleanedResponse = cleanAIResponse(rawResponse);
+                    const formattedResponse = formatResponse(cleanedResponse);
+                    aiResponse.innerHTML = formattedResponse;
+                    
+                    // Save to history
+                    saveToHistory(question, subject, formattedResponse, imageData);
+                } else {
+                    throw new Error('No response received from AI');
+                }
+                
+            } catch (error) {
+                console.error('Error:', error);
+                aiResponse.innerHTML = `<p>Sorry, there was an error processing your question: ${error.message}. Please try again.</p>`;
+            } finally {
+                // Reset loading state
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<i class="fas fa-robot"></i> Get AI Solution';
+                loadingElement.style.display = 'none';
+            }
+        }
+
+        // Helper function to get full subject name
+        function getSubjectFullName(subjectCode) {
+            const subjects = {
+                'math': 'Mathematics',
+                'physics': 'Physics',
+                'chemistry': 'Chemistry',
+                'biology': 'Biology',
+                'hindi': 'Hindi',
+                'english': 'English',
+                'other': 'General'
+            };
+            
+            return subjects[subjectCode] || 'General';
+        }
+    </script>
+</body>
+</html>
